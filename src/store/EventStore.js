@@ -39,16 +39,31 @@ export const useEventStore = defineStore('EventStore', {
             usuariosConectados: [],
             uCompartilhados: [],
             getIdDono: 0,
-            getNomePerfil: 'nomeTeste',
-            whiteLabelToken:  '' 
         }
     },
     actions: {
+        async startStore() {
+            console.log(`${this.hostAJS}/infoUsuario`)
+            var r2 = await axios.get(`${this.hostAJS}/infoUsuario`, { withCredentials: true })
+            // console.log('eventstore.js-1' , r2.data)
+            this.nomeUsuario = r2.data.v_nome_perfil 
+            this.getNomePerfil = r2.data.v_nome_perfil
+
+            this.v_logado_sso = r2.data.v_logado_sso 
+            if (r2.data.v_usuario_logado && r2.data.v_usuario_logado!='0') this.multiUsuario = true
+            this.idDono = r2.data.v_id_dono
+
+            var eventStore = useEventStore()
+            eventStore.assinante = r2.data.v_assinante_atualiza
+            // console.log('eventstore.js' , r2.data)
+            eventStore.primeiraVez = false 
+
+        },
         async setID(id) {
             const match = document.cookie.match(new RegExp('(^| )access_token=([^;]+)'));
             this.whiteLabelToken = match ? match[2] : null;
 
-            var r2 = await axios.get(`${this.hostAJS}/infoUsuario`, { withCredentials: true, headers: { 'whitelabeltoken': this.whiteLabelToken  } })
+            var r2 = await axios.get(`${this.hostAJS}/infoUsuario`, { withCredentials: true })
 
             this.nomeUsuario = r2.data.v_nome_perfil 
             this.v_logado_sso = r2.data.v_logado_sso 
@@ -62,7 +77,6 @@ export const useEventStore = defineStore('EventStore', {
                     headers: { 'whitelabeltoken': this.whiteLabelToken  }
                 })
                 id = i1.data.idCalc
-                console.log(id)
             }            
 
             var n = id.toString().slice(-1)
